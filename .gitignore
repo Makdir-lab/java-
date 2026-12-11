@@ -1,0 +1,12 @@
+# 标准 Maven / IDE 构建产物，不纳入版本管理（仓库中已有的 target 需 git rm -r --cached target 后可忽略）
+target/
+*.class
+*.jar
+
+# IDE 配置
+.idea/
+*.iml
+
+# 日志
+logs/
+*.log
