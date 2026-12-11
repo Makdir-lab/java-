@@ -1,4 +1,5 @@
 <configuration>
+    <!-- 控制台输出：时间 级别 类名 - 消息 -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>

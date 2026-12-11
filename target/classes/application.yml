@@ -1,10 +1,18 @@
+# Web 服务配置
 server:
   port: 8080
 
+# 大模型配置（均可用同名环境变量覆盖，见 README）
 llm:
+  # API Key；留空时应用仍可启动，但 /api/chat 返回 503
   api-key: ${LLM_API_KEY:}
+  # OpenAI 兼容接口地址（OpenAI / DashScope / DeepSeek / Ollama 等）
   base-url: ${LLM_BASE_URL:https://api.openai.com/v1}
+  # 模型名称
   model-name: ${LLM_MODEL:gpt-4o-mini}
+  # 采样温度，越低回答越稳定
   temperature: 0.3
+  # 单次调用超时时间（秒）
   timeout-seconds: 60
+  # 调用失败重试次数
   max-retries: 1

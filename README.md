@@ -21,19 +21,22 @@
 用户提问 → 向量化 → Top-4 相似片段(阈值0.55) → 注入提示词 → LLM(可调用工具) → 回答
 ```
 
-关键类：
+关键类（按包分层：`ai` 为 AI 核心能力，`config` 装配，`web` 对外接口，`cli` 命令行演示，`exception` 业务异常）：
 
 | 文件 | 职责 |
 | --- | --- |
 | `AccountCsApplication` | Spring Boot 启动类 |
+| `ai/AccountRag` | 知识库加载、切分、向量化入库、构建检索器 |
+| `ai/AccountAssistant` | AiServices 接口：系统提示词 + RAG + 工具 + `@MemoryId` 会话记忆 |
+| `ai/AccountTools` | 工具函数：账户信息查询、创建人工工单（演示数据） |
+| `ai/AssistantFactory` | 对话模型与助手构建工厂（Spring 与 CLI 共用） |
 | `config/RagConfig` | Bean 装配：检索器、工具、AiServices（含多会话记忆） |
 | `config/LlmProperties` | 大模型配置绑定（`llm.*`，支持环境变量覆盖） |
 | `web/AccountApiController` | REST 接口：`/api/chat`、`/api/knowledge/search` |
-| `web/ApiExceptionHandler` | 统一错误响应（400/502/503） |
-| `AccountRag` | 知识库加载、切分、向量化入库、构建检索器 |
-| `AccountAssistant` | AiServices 接口：系统提示词 + RAG + 工具 + `@MemoryId` 会话记忆 |
-| `AccountTools` | 工具函数：账户信息查询、创建人工工单（演示数据） |
-| `AccountCsDemo` | CLI 入口：离线检索演示 / 交互式对话 |
+| `web/ApiExceptionHandler` | 统一错误响应（400/500/502/503） |
+| `web/dto/*` | 请求 / 响应 DTO：`ChatRequest`、`ChatResponse`、`KnowledgeHit` |
+| `exception/*` | 业务异常：`LlmNotConfiguredException`（503）、`AssistantInvocationException`（502） |
+| `cli/AccountCsDemo` | CLI 入口：离线检索演示 / 交互式对话 |
 
 ## 目录结构
 
@@ -43,19 +46,27 @@ account-cs-rag-demo/
 └── src
     ├── main
     │   ├── java/com/example/accountcs
-    │   │   ├── AccountCsApplication.java
-    │   │   ├── AccountCsDemo.java
-    │   │   ├── AccountRag.java
-    │   │   ├── AccountAssistant.java
-    │   │   ├── AccountTools.java
-    │   │   ├── LlmNotConfiguredException.java
-    │   │   ├── AssistantInvocationException.java
-    │   │   ├── config
+    │   │   ├── AccountCsApplication.java        # 启动类
+    │   │   ├── ai                               # AI 核心能力层
+    │   │   │   ├── AccountAssistant.java        # AiServices 接口（系统提示词 / 记忆）
+    │   │   │   ├── AccountRag.java              # 知识库加载与检索器构建
+    │   │   │   ├── AccountTools.java            # 大模型可调用工具
+    │   │   │   └── AssistantFactory.java        # 模型与助手构建工厂
+    │   │   ├── cli                              # 命令行演示
+    │   │   │   └── AccountCsDemo.java
+    │   │   ├── config                           # Spring 装配与配置绑定
     │   │   │   ├── LlmProperties.java
     │   │   │   └── RagConfig.java
-    │   │   └── web
+    │   │   ├── exception                        # 业务异常
+    │   │   │   ├── AssistantInvocationException.java
+    │   │   │   └── LlmNotConfiguredException.java
+    │   │   └── web                              # REST 接口
     │   │       ├── AccountApiController.java
-    │   │       └── ApiExceptionHandler.java
+    │   │       ├── ApiExceptionHandler.java
+    │   │       └── dto
+    │   │           ├── ChatRequest.java
+    │   │           ├── ChatResponse.java
+    │   │           └── KnowledgeHit.java
     │   └── resources
     │       ├── application.yml
     │       ├── logback.xml
@@ -64,7 +75,8 @@ account-cs-rag-demo/
     │           ├── account-lifecycle.md
     │           └── security.md
     └── test/java/com/example/accountcs
-        └── AccountRagTest.java
+        └── ai
+            └── AccountRagTest.java
 ```
 
 ## 运行
@@ -133,6 +145,7 @@ curl -G "http://localhost:8080/api/knowledge/search" \
 | 未配置 LLM_API_KEY | 503 | `{"error": "服务端未配置 LLM_API_KEY……"}` |
 | 参数为空 / JSON 格式错误 | 400 | `{"error": "……"}` |
 | 大模型调用失败 | 502 | `{"error": "调用大模型失败：……"}` |
+| 其他未预期异常 | 500 | `{"error": "服务端内部错误，请稍后重试"}` |
 
 ### 3）CLI 离线检索演示（无需大模型 Key）
 
