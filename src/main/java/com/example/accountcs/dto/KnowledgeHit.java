@@ -1,4 +1,4 @@
-package com.example.accountcs.web.dto;
+package com.example.accountcs.dto;
 
 /**
  * 知识库检索命中的片段。
@@ -7,5 +7,9 @@ package com.example.accountcs.web.dto;
  * @param score  相似度分数，越高越相关
  * @param text   片段原文
  */
-public record KnowledgeHit(String source, Double score, String text) {
+public record KnowledgeHit(
+
+        String source,
+        Double score,
+        String text) {
 }

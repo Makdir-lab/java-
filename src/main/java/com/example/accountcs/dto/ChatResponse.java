@@ -1,4 +1,4 @@
-package com.example.accountcs.web.dto;
+package com.example.accountcs.dto;
 
 /**
  * 对话响应体。
